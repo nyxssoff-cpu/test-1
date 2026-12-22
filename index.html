@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>txt reader</title>
+  <meta name="description" content="Open a plain text file and read it comfortably. Nothing is uploaded.">
+  <meta name="theme-color" content="#e7efdc">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231d2a22'/%3E%3Cpath d='M3 4h10M3 8h10M3 12h5' stroke='%23e7efdc' stroke-width='2'/%3E%3C/svg%3E">
+  <script>
+    // Choose the paper before anything is painted.
+    (() => {
+      let paper;
+      try { paper = JSON.parse(localStorage.getItem('settings')).paper; } catch {}
+      document.documentElement.dataset.paper = paper ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'green');
+    })();
+  </script>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+
+<main>
+  <article id="page"><pre id="welcome">
+TXT READER
+
+Open a text file with the button below, or drop one anywhere on this
+page. It is read here in your browser and is never uploaded.
+
+This page is itself a text file, with its lines broken at 72 characters
+the way text files have been since the days of teletypes. Breaks like
+that suit one width of screen and no other, so the reader joins the
+lines back into paragraphs and lets them fill yours. To see the file as
+it was typed, open Settings and choose "As typed".
+
+
+What it looks after
+
+  - Encodings. Old files may be in Windows-1252, Shift JIS or KOI8, and
+    almost never say so. The reader works it out. If a file still looks
+    garbled, pick another encoding in Settings.
+  - Direction. Arabic and Hebrew paragraphs run from right to left.
+  - Your place. Come back later and the file opens where you stopped.
+  - Tables and drawings, which keep their columns:
+
+        +------------+-----------+----------------+
+        | Paper      |   Columns | Lines          |
+        +------------+-----------+----------------+
+        | Teletype   |        72 | a whole roll   |
+        | Fanfold    |       132 | 66 to a sheet  |
+        +------------+-----------+----------------+
+
+
+The source is under the MIT licence. Take it, change it, pass it on.
+</pre></article>
+</main>
+
+<footer id="bar">
+  <p id="notice" role="alert" hidden></p>
+  <input id="position" type="range" min="0" max="1" step="any" value="0" aria-label="Position in the file">
+  <button id="open" type="button" class="solid">Open file</button>
+  <input id="file" type="file" accept="text/*,.txt,.text,.log,.md,.nfo,.csv,.srt" hidden>
+  <span id="name">welcome.txt</span>
+  <span id="percent"></span>
+  <button type="button" popovertarget="settings">Settings</button>
+</footer>
+
+<div id="settings" popover>
+  <fieldset>
+    <legend>Lines</legend>
+    <label><input type="radio" name="layout" value="flow">Reflowed</label>
+    <label><input type="radio" name="layout" value="typed">As typed</label>
+  </fieldset>
+  <fieldset>
+    <legend>Paper</legend>
+    <label><input type="radio" name="paper" value="green">Green</label>
+    <label><input type="radio" name="paper" value="white">White</label>
+    <label><input type="radio" name="paper" value="dark">Dark</label>
+  </fieldset>
+  <fieldset>
+    <legend>Text size</legend>
+    <button type="button" data-step="-2">Smaller</button>
+    <button type="button" data-step="2">Larger</button>
+  </fieldset>
+  <label class="row" for="encoding">Encoding</label>
+  <select id="encoding">
+    <option value="utf-8">UTF-8</option>
+    <option value="utf-16le">UTF-16, little endian</option>
+    <option value="utf-16be">UTF-16, big endian</option>
+    <option value="windows-1256">Arabic (Windows-1256)</option>
+    <option value="iso-8859-6">Arabic (ISO 8859-6)</option>
+    <option value="windows-1257">Baltic (Windows-1257)</option>
+    <option value="windows-1250">Central European (Windows-1250)</option>
+    <option value="iso-8859-2">Central European (ISO 8859-2)</option>
+    <option value="gb18030">Chinese, simplified (GB 18030)</option>
+    <option value="big5">Chinese, traditional (Big5)</option>
+    <option value="windows-1251">Cyrillic (Windows-1251)</option>
+    <option value="koi8-u">Cyrillic (KOI8)</option>
+    <option value="ibm866">Cyrillic (DOS 866)</option>
+    <option value="windows-1253">Greek (Windows-1253)</option>
+    <option value="windows-1255">Hebrew (Windows-1255)</option>
+    <option value="shift_jis">Japanese (Shift JIS)</option>
+    <option value="euc-jp">Japanese (EUC-JP)</option>
+    <option value="iso-2022-jp">Japanese (ISO 2022-JP)</option>
+    <option value="euc-kr">Korean (EUC-KR)</option>
+    <option value="windows-874">Thai (Windows-874)</option>
+    <option value="windows-1254">Turkish (Windows-1254)</option>
+    <option value="windows-1258">Vietnamese (Windows-1258)</option>
+    <option value="windows-1252">Western (Windows-1252)</option>
+    <option value="macintosh">Western (Mac Roman)</option>
+  </select>
+  <button id="close" type="button" hidden>Close this file</button>
+</div>
+
+<script src="src/decode.js"></script>
+<script src="src/layout.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

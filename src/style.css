@@ -1,0 +1,242 @@
+/* Two inks on one paper. The bar is the same pair turned around, the way a
+   terminal shows its status line, and so is whatever is selected in it. */
+
+@font-face {
+  font-family: Literata;
+  src: url(../fonts/Literata-Regular.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url(../fonts/IBMPlexMono-Regular.woff2) format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --size: 19px;
+  --bar-size: calc(4.875rem + env(safe-area-inset-bottom));
+  --serif: Literata, Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+
+  --paper: #e7efdc;
+  --ink: #18221b;
+  --bar: #1d2a22;
+  --bar-ink: #e7efdc;
+  --desk: #c9d5bc;
+  --sheet: #fbfdf8;
+  --band: #deecd2;
+  color-scheme: light;
+}
+[data-paper='white'] {
+  --paper: #ffffff;
+  --ink: #171a18;
+  --bar: #232825;
+  --bar-ink: #f4f6f4;
+  --desk: #d9deda;
+  --sheet: #ffffff;
+  --band: #eef2ef;
+}
+[data-paper='dark'] {
+  --paper: #131a16;
+  --ink: #cad6cc;
+  --bar: #223028;
+  --bar-ink: #dbe6dd;
+  --desk: #090d0b;
+  --sheet: #141c17;
+  --band: #1c2821;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--size) / 1.6 var(--serif);
+}
+body.desk { background: var(--desk); }
+[hidden] { display: none !important; }
+
+/* --- The text --------------------------------------------------------------- */
+
+main { padding-block-end: var(--bar-size); }
+section { content-visibility: auto; contain-intrinsic-block-size: auto calc(var(--lines) * var(--line)); }
+article p, article pre { margin: 0; overflow-wrap: anywhere; }
+article i { font-style: normal; }
+
+/* Reflowed: a book page. A newline inside a line counts as a space, and the
+   blank lines between paragraphs turn into margins of matching depth. */
+.flow {
+  --line: calc(var(--size) * 1.6);
+  max-inline-size: 36em;
+  margin-inline: auto;
+  padding: 3.5rem 1.25rem 3rem;
+}
+.flow i { display: none; }
+.flow p { margin-block-end: calc(var(--gap) * 0.85em); text-wrap: pretty; }
+.flow span {
+  display: block;
+  padding-inline-start: min(var(--rest, 0) * 0.35em, 4em);
+  text-indent: clamp(-2em, var(--hang, 0) * 0.35em, 2em);
+}
+.flow .apart { margin-block-end: 0.85em; }
+.flow .table {
+  padding-block: 0.5em;
+  overflow-x: auto;
+  font: calc(var(--size) * 0.78) / 1.5 var(--mono);
+  white-space: pre;
+  tab-size: 8;
+}
+
+/* As typed: a line-printer listing on banded fanfold paper, three lines to a
+   band and one sprocket hole to each. */
+.typed {
+  --line: round(calc(var(--size) * 1.25), 1px);
+  --margin: 3rem;
+  position: relative;
+  inline-size: calc(var(--columns) * 1ch + 2 * var(--margin) + 2rem);
+  margin: 2rem auto;
+  padding: 0 calc(var(--margin) + 1rem);
+  background: var(--sheet);
+  font: calc(var(--size) * 0.79) / var(--line) var(--mono);
+  tab-size: 8;
+}
+main:has(.typed) { overflow-x: auto; }
+.typed p { white-space: pre; unicode-bidi: plaintext; text-align: start; }
+.typed.wide { inline-size: min(100ch, 100%); }
+.typed.wide p { white-space: pre-wrap; }
+.typed section {
+  margin-inline: calc(-1rem);
+  padding-inline: 1rem;
+  background: linear-gradient(var(--band) 50%, transparent 50%) 0 calc(var(--from) * var(--line) * -1) / 100% calc(var(--line) * 6);
+}
+.typed.wide section { --from: 0 !important; }
+.typed::before, .typed::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: calc(var(--margin) - 0.5rem);
+  background: radial-gradient(circle, var(--desk) 5px, transparent 5.6px) 0 0 / 100% calc(var(--line) * 3);
+}
+.typed::before { inset-inline-start: 0; border-inline-end: 1px dashed var(--desk); }
+.typed::after { inset-inline-end: 0; border-inline-start: 1px dashed var(--desk); }
+
+/* --- The bar ---------------------------------------------------------------- */
+
+#bar, #settings {
+  background: var(--bar);
+  color: var(--bar-ink);
+  font: 14px / 1.4 var(--mono);
+}
+#bar {
+  position: fixed;
+  inset: auto 0 0;
+  min-block-size: var(--bar-size);
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0 0.9rem;
+  padding: 0 1rem calc(0.6rem + env(safe-area-inset-bottom));
+}
+#name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#percent { min-inline-size: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+#notice { grid-column: 1 / -1; margin: 0; padding-block: 0.75rem 0.25rem; }
+
+button, select {
+  min-block-size: 2.5rem;
+  padding: 0 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--bar-ink) 45%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover:enabled { border-color: var(--bar-ink); }
+button:disabled, select:disabled { opacity: 0.45; cursor: default; }
+.solid { background: var(--bar-ink); color: var(--bar); border-color: var(--bar-ink); }
+.solid:hover:enabled { background: color-mix(in srgb, var(--bar-ink) 88%, var(--bar)); }
+:focus-visible { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+
+/* The position is a block cursor on a line. */
+#position {
+  grid-column: 1 / -1;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#position::-webkit-slider-runnable-track {
+  block-size: 2px;
+  background: linear-gradient(to right, var(--bar-ink) var(--at), color-mix(in srgb, var(--bar-ink) 30%, transparent) var(--at));
+}
+#position::-moz-range-track { block-size: 2px; background: color-mix(in srgb, var(--bar-ink) 30%, transparent); }
+#position::-moz-range-progress { block-size: 2px; background: var(--bar-ink); }
+#position::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 9px;
+  block-size: 18px;
+  margin-block-start: -8px;
+  background: var(--bar-ink);
+}
+#position::-moz-range-thumb { inline-size: 9px; block-size: 18px; border: 0; border-radius: 0; background: var(--bar-ink); }
+
+/* --- Settings ---------------------------------------------------------------- */
+
+#settings {
+  inset: auto 0 var(--bar-size) auto;
+  inline-size: min(24rem, 100vw);
+  margin: 0;
+  padding: 1.1rem 1rem 1.25rem;
+  border: 0;
+  border-block-end: 1px solid color-mix(in srgb, var(--bar-ink) 25%, transparent);
+}
+#settings:popover-open { display: grid; gap: 1rem; }
+fieldset { display: flex; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+legend, .row { padding: 0; margin-block-end: 0.4rem; }
+.row { margin-block-end: -0.6rem; }
+fieldset label {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--bar-ink) 45%, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+fieldset label:hover { border-color: var(--bar-ink); }
+fieldset label:has(:checked) { background: var(--bar-ink); color: var(--bar); }
+fieldset label:has(:focus-visible) { outline: 2px solid var(--bar-ink); outline-offset: 2px; }
+fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+fieldset button { flex: 1; }
+select { inline-size: 100%; }
+option { background: var(--bar); color: var(--bar-ink); }
+
+/* --- Dropping a file, and printing -------------------------------------------- */
+
+.dropping::after {
+  content: 'Drop it to read it';
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bar) 92%, transparent);
+  color: var(--bar-ink);
+  font: 1.25rem var(--mono);
+}
+
+@media (max-width: 40rem) {
+  .typed { --margin: 1.75rem; margin-block-start: 0; }
+  #bar { gap: 0 0.6rem; padding-inline: 0.75rem; }
+  .flow { padding-block-start: 2rem; }
+}
+
+@media print {
+  #bar, #settings { display: none; }
+  html, body, body.desk { background: none; color: #000; }
+  section { content-visibility: visible; }
+}
